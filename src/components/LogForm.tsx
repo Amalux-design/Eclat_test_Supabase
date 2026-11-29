@@ -39,7 +39,7 @@ function rupees(text: string): number {
     .replace(/^-/, "")
     .replace(/^(rs\.?|inr)/, "")
     .replace(/\/-?$/, "");
-  const m = /^(\d+(?:\.\d*)?)(k|thousand|l|lac|lacs|lakh|lakhs)?$/.exec(t);
+  const m = /^(\d+(?:\.\d*)?|\.\d+)(k|thousand|l|lac|lacs|lakh|lakhs)?$/.exec(t);
   if (m) {
     const n = Number(m[1]);
     if (!m[2]) return Math.trunc(n);
@@ -172,10 +172,13 @@ export function LogForm({ initial, defaultDate, forceStatus, title, onSubmit, on
   }
 
   function addCustomWork() {
-    const w = customWork.replace(/,/g, "").trim();
-    if (!w) return;
+    // "," and "@" mark separate services and prices in the saved text, so they can't be part of a
+    // name. A typed count ("2x Nails") becomes the quantity now, exactly as the saved text is read back.
+    const typed = customWork.replace(/[,@]/g, " ").replace(/\s+/g, " ").trim();
+    if (!typed) return;
+    const { name: w, qty } = splitQty(typed);
     const price = rupees(customRate) || (servicePrice(w) ?? undefined);
-    if (!works.some((x) => x.name === w)) applyWorks([...works, { name: w, qty: 1, price }]);
+    if (!works.some((x) => x.name === w)) applyWorks([...works, { name: w, qty, price }]);
     setCustomRate("");
     setCustomWork("");
     setUnaddedWarned(false);
