@@ -61,3 +61,4 @@
 - PDF: a free line shows no "Rs. 0" rate, only the quantity and "Included".
 - PDF: scan-to-pay UPI QR beside "Payment method" on proposals and invoices (2026-11-27). Drawn as vector squares from `BUSINESS.upiQr` (decoded from Harsha's GPay QR, hrshaa96@okicici) so it prints sharp; the `qrcode` library loads only when a PDF is made. Empty `upiQr` hides it.
 - Proposals have no Note section; the owner removed the hair-extension note (2026-11-28). The policy page is unchanged.
+- iPhone check (2026-11-29, 320–440px wide plus landscape): no sideways overflow on any screen. On phones the "Something else" name box gets its own line; the venue hint is shorter; the page leaves side room for the notch when the phone is held sideways.

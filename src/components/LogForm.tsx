@@ -340,7 +340,7 @@ export function LogForm({ initial, defaultDate, forceStatus, title, onSubmit, on
               className="field-input"
               value={location}
               onChange={(e) => setLocation(e.target.value)}
-              placeholder="Venue name, address or a Google Maps link"
+              placeholder="Venue, address or Maps link"
             />
 
             <div className="field-row">
