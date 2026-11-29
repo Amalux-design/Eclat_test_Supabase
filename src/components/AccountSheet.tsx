@@ -222,8 +222,12 @@ export function AccountSheet({ onClose }: { onClose: () => void }) {
                   </form>
                 )}
 
-                <div className="group list">
-                  {(members ?? []).map((m) => (
+                {/* The owner is the card at the top, so the list shows only the people she has added. */}
+                {members && !members.some((m) => m.role !== "owner") && (
+                  <p className="field-hint">No one added yet. Tap Add to give someone access.</p>
+                )}
+                <div className="group list" style={members?.some((m) => m.role !== "owner") ? undefined : { display: "none" }}>
+                  {(members ?? []).filter((m) => m.role !== "owner").map((m) => (
                     <div key={m.email} className={`member ${m.active ? "" : "inactive"}`}>
                       <div className="member-info">
                         <p className="member-name">{m.name || m.email}</p>
