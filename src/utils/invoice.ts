@@ -458,8 +458,15 @@ async function buildDocument(d: DocData): Promise<void> {
       doc.setFontSize(7.5);
       doc.setTextColor(...SOFT);
       doc.text("Scan to pay (UPI)", M + size / 2, top + size + 3.5, { align: "center" });
+      // The UPI ID the QR pays, printed so the client can check it in their app before paying.
+      const upiId = new URLSearchParams(BUSINESS.upiQr.split("?")[1] ?? "").get("pa");
+      if (upiId) {
+        doc.setFontSize(8);
+        doc.setTextColor(...INK);
+        doc.text(upiId, M + size / 2, top + size + 7.5, { align: "center" });
+      }
       textX = M + size + 6;
-      qrBottom = top + size + 4;
+      qrBottom = top + size + (upiId ? 8 : 4);
     }
     doc.setFontSize(8.5);
     doc.setTextColor(...GILT);
