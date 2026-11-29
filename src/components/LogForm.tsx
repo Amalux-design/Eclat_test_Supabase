@@ -368,7 +368,7 @@ export function LogForm({ initial, defaultDate, forceStatus, title, onSubmit, on
                     addCustomWork();
                   }
                 }}
-                placeholder="Something else, e.g. Hairdo"
+                placeholder="Something else, e.g. Nails"
                 aria-label="Add a custom service"
               />
               <input
