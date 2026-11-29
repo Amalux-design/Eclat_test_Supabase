@@ -14,12 +14,11 @@ Status as of 2026-11-22. "Verified" = checked in code/state; "Open" = needs a de
 - Forgot password: procedure written in `docs/PASSWORD_RESET.md` (delete login → Add user with a temporary password → person changes it). Not yet rehearsed on a real project; run its one-time check first.
 - The fixed setup SQL has run on throwaway Postgres only (Supabase parts imitated). Run it on the real empty project: unedited first (must stop), then with the owner's email.
 - A believable owner-email typo still passes the check: read it letter by letter and create that password straight away.
-- Sheets backup works on real Google + Supabase (19 rows, 2026-11-22). Still untested there: over 1,000 rows, the first nightly run, and a restore.
+- Sheets backup redesigned 2026-11-28: one tab per year, one row per booking, deleted kept and marked, text kept as typed, stops on an empty or shrunken export (19 simulated-Sheet checks incl. 2,500 rows). Real Google run and a restore still to test.
 - Handover guide written: `docs/HANDOVER_SETUP.md` (includes the missing daily-backup step, `installDaily`). Not yet followed end to end. Real-phone walk-through done on the test copy (owner + team phone, 2026-11-24).
 - Vercel plan to decide (Hobby is non-commercial, and its private repos only deploy the account owner's commits).
 
 ## Risks (Open)
-- Backup Sheet: text starting with `=` or `+` is treated as a formula.
 - `npm audit` reported 3 low advisories on 2026-11-22.
 
 ## Product gaps (Open)

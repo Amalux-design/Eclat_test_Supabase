@@ -61,8 +61,10 @@ email changes through the API. Then also run `supabase/archive-members.sql`
    characters, then **Run**. Re-running later keeps the saved secret (to change
    it, see `docs/SECURITY.md`).
 2. Paste `scripts/backup-apps-script.gs` into the backup Sheet's Apps Script.
-   There (never in the repo file), fill in this project's URL (replace the one
-   already there), anon key and that secret, then run `backupNow` once.
+   There (never in the repo file), fill in this project's URL, anon key and
+   that secret, then run `backupNow` once. The Sheet gets a **Status** tab and
+   one tab per year (by booking date), with one row per booking: edits update
+   it, deleted bookings stay marked "deleted_on".
 3. Run `installDaily` once. Without it the backup never runs again. Check
    Apps Script → **Triggers**: one daily `backupNow`; set its failure
    notifications to **Notify me immediately**.

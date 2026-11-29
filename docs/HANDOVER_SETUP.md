@@ -170,23 +170,26 @@ domain nobody owns (e.g. `@eclat.com`).
 2. **Extensions → Apps Script**. Delete what's there, paste the whole of
    `scripts/backup-apps-script.gs`.
 3. At the top, in the editor only (never in the repo file), fill in:
-   - `SUPABASE_URL` = the new Project URL (replace the test one already there)
+   - `SUPABASE_URL` = the new Project URL, `https://YOUR-ID.supabase.co`
+     (Project Settings → Data API). Not the dashboard address: that fails with HTTP 405.
    - `ANON_KEY` = the Publishable key
    - `BACKUP_SECRET` = the secret from Part 2a step 5
 4. **Save** (disk icon). In the function list choose **backupNow** → **Run** →
    **Review permissions** → Harsha's account → Advanced → Go to project → **Allow**.
-5. Back in the Sheet: tabs **Latest** and **Backup yyyy-mm-dd** exist, and
-   Latest shows *"Last backup: … · N bookings"*.
+5. Back in the Sheet: a **Status** tab (last backup time, number of bookings)
+   and one tab per year, for example **2026**, with one row per booking.
 6. In Apps Script choose **installDaily** → **Run**. (Without this, the backup
    runs only once. It's the step that was missing from the old guide.)
 7. Left bar → **Triggers** (clock icon): one trigger, `backupNow`, day timer,
    2am–3am. Click its pencil → **Failure notification settings → Notify me
    immediately** → Save.
 
-✅ Check the next morning: Latest shows today's date.
+✅ Check the next morning: Status shows today's date.
 
 **What the backup is (and isn't):** a readable copy of every booking with
-phones, amounts and payments, 14 days of dated copies. Photos, the team list
+phones, amounts and payments, one tab per year, one row per booking (updated
+in place; deleted bookings kept and marked). Earlier states: File → Version
+history. Photos, the team list
 and a one-click restore are **not** included. If data were ever lost, bookings
 would be re-entered from this Sheet.
 

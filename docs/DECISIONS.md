@@ -13,6 +13,7 @@
 | Reference photos auto-deleted 2 months after work date | Keeps storage inside the free tier and doesn't keep client photos longer than needed. |
 | Daily Vercel cron ping | Free Supabase pauses after 7 idle days; app code only runs when someone opens it. |
 | Google Sheets backup via secret-locked `backup_export` | Daily readable copy without putting the service_role key anywhere. |
+| Backup Sheet: one tab per year (booking date), one row per booking, updated in place; deleted bookings kept and marked | No duplicate copies or ever-growing tabs; edits and payments stay current; a bad run stops instead of wiping. Owner decision 2026-11-28. |
 | Quantities stored as "2× Name" in the services text | No schema change; old bookings read as ×1. |
 | One PDF engine for invoice and quotation | Same approved design; quote adds the policy page. Text the built-in Latin-1 fonts can't draw (Malayalam, emoji) is drawn by the device as an image on the same baseline, so it shapes correctly without embedding a ~400 KB font. |
 | Playfair Display titles; money in Jost everywhere; semi-bold (600) is the heaviest weight | Brand feel for headings; the owner chose the card amount style for all figures, then no bold anywhere (2026-11-24). PDFs keep their own fonts. |
