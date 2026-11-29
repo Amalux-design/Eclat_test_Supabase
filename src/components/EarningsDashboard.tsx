@@ -324,7 +324,14 @@ function MonthChart({ months }: { months: { key: string; m: string; title: strin
           const hb = (x.booked / max) * plotH * grow;
           const hr = (x.received / max) * plotH * grow;
           return (
-            <g key={x.key} onMouseEnter={() => setActive(i)} onMouseLeave={() => setActive(null)} onClick={() => setActive(active === i ? null : i)}>
+            // Hover only for a real mouse: a phone tap also fires a fake mouse-enter, which opened the
+            // month and let the click close it again straight away.
+            <g
+              key={x.key}
+              onPointerEnter={(e) => e.pointerType === "mouse" && setActive(i)}
+              onPointerLeave={(e) => e.pointerType === "mouse" && setActive(null)}
+              onPointerUp={(e) => e.pointerType !== "mouse" && setActive(active === i ? null : i)}
+            >
               <rect x={padL + slot * i} y={padT} width={slot} height={plotH} fill="transparent" />
               {active === i && <rect x={padL + slot * i + 2} y={padT} width={slot - 4} height={plotH} className="dash-hover" rx="6" />}
               {hb > 0 && <rect x={cx - bw - 1} y={base - hb} width={bw} height={hb} rx={Math.min(4, bw / 2)} fill={BOOKED} />}
