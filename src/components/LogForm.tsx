@@ -153,7 +153,10 @@ export function LogForm({ initial, defaultDate, forceStatus, title, onSubmit, on
     // change, until the amount is edited by hand; the difference shows as extra or discount.
     const target = keptTotal ?? (before === 0 && after > 0 && extraNum > 0 ? extraNum : null);
     if (target !== null) {
-      setExtra(target - after ? String(target - after) : "");
+      // Services above the agreed amount become a discount down to it; below it, the total is the
+      // services (extras are added as named items under "Something else", never as a blank line).
+      const diff = target - after;
+      setExtra(after === 0 ? String(target) : diff < 0 ? String(diff) : "");
       setKeptTotal(target);
     } else if (after === 0 && extraNum < 0) {
       // A discount means nothing without a service: clear it rather than hide it.
@@ -411,23 +414,11 @@ export function LogForm({ initial, defaultDate, forceStatus, title, onSubmit, on
                 <span className="bill-figure">{formatCurrency(menuTotal)}</span>
               </div>
               <div className="bill-row">
+                {/* With priced services the box is only a discount; an extra saved by the older form
+                    still shows (and saves unchanged) until the box is edited. */}
                 <label htmlFor="f-extra">
-                  {menuTotal === 0 ? "Amount" : extra.startsWith("-") ? "Discount" : "Extra"}
+                  {menuTotal === 0 ? "Amount" : extraNum > 0 ? "Additional services" : "Discount"}
                 </label>
-                {menuTotal > 0 && (
-                  <button
-                    type="button"
-                    className={`bill-sign ${extra.startsWith("-") ? "minus" : ""}`}
-                    onClick={() =>
-                      setExtra((v) =>
-                        v.startsWith("-") ? v.slice(1) : v ? "-" + String(Math.min(rupees(v), menuTotal)) : "-"
-                      )
-                    }
-                    aria-label={extra.startsWith("-") ? "Switch to extra (add)" : "Switch to discount (subtract)"}
-                  >
-                    {extra.startsWith("-") ? "−" : "+"}
-                  </button>
-                )}
                 <span className="bill-input">
                   <span aria-hidden="true">₹</span>
                   <input
@@ -437,8 +428,8 @@ export function LogForm({ initial, defaultDate, forceStatus, title, onSubmit, on
                     value={extra.replace(/^-/, "")}
                     onChange={(e) => {
                       const typed = e.target.value;
-                      // A pasted "-2000" is a discount, when there is a service to take it off.
-                      const minus = menuTotal > 0 && (typed.trim().startsWith("-") || extra.startsWith("-"));
+                      // With a priced service, whatever is typed is taken off.
+                      const minus = menuTotal > 0;
                       const text = typed.replace(/^\s*-\s*/, "");
                       // A discount can't take off more than the services cost.
                       const kept = minus && rupees(text) > menuTotal ? String(menuTotal) : text;
@@ -463,10 +454,12 @@ export function LogForm({ initial, defaultDate, forceStatus, title, onSubmit, on
               </div>
             </div>
             <p id="f-extra-hint" className="field-hint">
-              {keptTotal !== null && Number(amount) === keptTotal
+              {keptTotal !== null && menuTotal > 0 && Number(amount) === keptTotal
                 ? `Total kept at ${formatCurrency(keptTotal)}, the amount you typed. Change it above if the price is different.`
+                : keptTotal !== null && menuTotal > 0 && keptTotal > menuTotal
+                ? `The services come to less than the ${formatCurrency(keptTotal)} you typed. Add the rest under Something else.`
                 : menuTotal > 0
-                ? "Tap + / − to add an extra (travel, extensions) or take off a discount."
+                ? "Type a discount to take off, if any. For travel, extensions or anything else, add it under Something else."
                 : "Type the full amount for this booking."}
             </p>
 
