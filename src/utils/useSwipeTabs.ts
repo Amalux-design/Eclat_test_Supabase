@@ -45,7 +45,9 @@ export function useSwipeTabs(main: React.RefObject<HTMLElement | null>, paths: s
   useEffect(() => {
     const el = main.current;
     if (!el) return;
-    let d: { x: number; y: number; t: number; dx: number; lock: "x" | "y" | null; page: HTMLElement | null } | null = null;
+    // `vx`/`vt`: a recent point, so a flick is judged on the last moment of the
+    // drag, not averaged over a slow start or a pause before it.
+    let d: { x: number; y: number; vx: number; vt: number; dx: number; lock: "x" | "y" | null; page: HTMLElement | null } | null = null;
     let busy = false;
     const nav = () => document.querySelector<HTMLElement>(".bottom-nav");
 
@@ -61,9 +63,13 @@ export function useSwipeTabs(main: React.RefObject<HTMLElement | null>, paths: s
       if (busy || e.touches.length !== 1 || window.innerWidth >= 1024) return;
       const t = e.touches[0];
       const target = e.target as HTMLElement;
+      // Anywhere on the signed-in screen, not just inside <main>: a short page
+      // (a few bookings) leaves empty space below it that must swipe too.
+      // Sheets and dialogs are portalled to <body>, outside the shell.
+      if (!target.closest(".app-shell") || target.closest(".bottom-nav")) return;
       if (t.clientX < 18 || t.clientX > window.innerWidth - 18) return;
       if (target.closest(".cal-track, .chip-row, .photo-strip, input, textarea, select, [data-no-swipe]")) return;
-      d = { x: t.clientX, y: t.clientY, t: performance.now(), dx: 0, lock: null, page: el.querySelector(".page") };
+      d = { x: t.clientX, y: t.clientY, vx: 0, vt: performance.now(), dx: 0, lock: null, page: el.querySelector(".page") };
     };
 
     const onMove = (e: TouchEvent) => {
@@ -73,7 +79,8 @@ export function useSwipeTabs(main: React.RefObject<HTMLElement | null>, paths: s
       const dy = t.clientY - d.y;
       if (!d.lock) {
         if (Math.abs(dx) < 10 && Math.abs(dy) < 10) return;
-        d.lock = Math.abs(dx) > Math.abs(dy) * 1.2 ? "x" : "y";
+        // Sideways wins ties: a thumb's arc is rarely dead level.
+        d.lock = Math.abs(dx) >= Math.abs(dy) ? "x" : "y";
         if (d.lock === "x") {
           d.page.style.transition = "none";
           nav()?.classList.add("dragging");
@@ -81,25 +88,33 @@ export function useSwipeTabs(main: React.RefObject<HTMLElement | null>, paths: s
       }
       if (d.lock !== "x") return;
       // Rubber band where there's no tab to go to.
+      const now = performance.now();
+      if (now - d.vt > 80) {
+        d.vx = d.dx;
+        d.vt = now;
+      }
       d.dx = neighbour(dx) ? dx : dx * 0.22;
       d.page.style.transform = `translate3d(${d.dx}px,0,0)`;
       if (neighbour(dx)) nav()?.style.setProperty("--swipe", String(-d.dx / window.innerWidth));
     };
 
-    const onEnd = () => {
+    const onEnd = (e: TouchEvent) => {
       if (!d || d.lock !== "x" || !d.page) {
         d = null;
         return;
       }
       const { page, dx } = d;
       const w = window.innerWidth;
-      const speed = Math.abs(dx) / (performance.now() - d.t);
+      // Flick speed over the last ~80ms, in the direction of the drag.
+      const speed = ((dx - d.vx) * Math.sign(dx)) / Math.max(16, performance.now() - d.vt);
+      // The system took the touch (call, notification shade): never change tab on that.
+      const cancelled = e.type === "touchcancel";
       const target = neighbour(dx);
       const n = nav();
       n?.classList.remove("dragging");
       d = null;
 
-      if (target && (Math.abs(dx) > w / 3 || (speed > 0.45 && Math.abs(dx) > 40))) {
+      if (target && !cancelled && (Math.abs(dx) > w / 3 || (speed > 0.35 && Math.abs(dx) > 30))) {
         busy = true;
         const dir = dx < 0 ? -1 : 1;
         page.style.transition = "transform 0.24s cubic-bezier(0.4, 0, 1, 1)";
@@ -117,15 +132,15 @@ export function useSwipeTabs(main: React.RefObject<HTMLElement | null>, paths: s
       }
     };
 
-    el.addEventListener("touchstart", onStart, { passive: true });
-    el.addEventListener("touchmove", onMove, { passive: true });
-    el.addEventListener("touchend", onEnd, { passive: true });
-    el.addEventListener("touchcancel", onEnd, { passive: true });
+    document.addEventListener("touchstart", onStart, { passive: true });
+    document.addEventListener("touchmove", onMove, { passive: true });
+    document.addEventListener("touchend", onEnd, { passive: true });
+    document.addEventListener("touchcancel", onEnd, { passive: true });
     return () => {
-      el.removeEventListener("touchstart", onStart);
-      el.removeEventListener("touchmove", onMove);
-      el.removeEventListener("touchend", onEnd);
-      el.removeEventListener("touchcancel", onEnd);
+      document.removeEventListener("touchstart", onStart);
+      document.removeEventListener("touchmove", onMove);
+      document.removeEventListener("touchend", onEnd);
+      document.removeEventListener("touchcancel", onEnd);
     };
   }, [main, navigate]);
 }
